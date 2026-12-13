@@ -19,7 +19,8 @@ FROM base AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
-RUN apk add --no-cache openssl
+# libc6-compat: some native addons; libstdc++: extra safety for Skia/sharp on Alpine.
+RUN apk add --no-cache openssl libc6-compat libstdc++
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
@@ -34,6 +35,11 @@ RUN chown nextjs:nodejs .next
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Native addons used by /bio-widget.webp and /bio-widget.gif (file tracing can miss optional platform binaries).
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@napi-rs ./node_modules/@napi-rs
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/sharp ./node_modules/sharp
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@img ./node_modules/@img
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/gifenc ./node_modules/gifenc
 USER nextjs
 
 EXPOSE 3000

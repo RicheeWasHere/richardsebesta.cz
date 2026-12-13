@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.gitignore
+dev.db
+*.md
+npm-debug.log*
+.cursor
+artifacts
