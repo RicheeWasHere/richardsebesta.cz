@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server';
 import { widgetImageHeaders } from './headers';
-import { takeEncoded } from './pool';
+import { kickoffSet, takeEncoded } from './pool';
+
+kickoffSet();
 
 export async function serveBioWidget(format: 'webp' | 'gif'): Promise<NextResponse> {
   const body = await takeEncoded(format);
   const contentType = format === 'webp' ? 'image/webp' : 'image/gif';
-  return new NextResponse(new Uint8Array(body), {
+  // Copy so NextResponse cannot detach the pooled Buffer.
+  const bytes = new Uint8Array(body);
+  return new NextResponse(bytes, {
     status: 200,
-    headers: widgetImageHeaders(contentType),
+    headers: widgetImageHeaders(contentType, bytes.byteLength),
   });
 }

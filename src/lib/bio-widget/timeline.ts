@@ -190,7 +190,8 @@ function runSnapshots(): Snapshot[] {
 
 /**
  * One QR run: digits roll in, iterate to convergence, tint the diagonal green, then hold.
- * The encoded image loops this sequence (a new random matrix is chosen per HTTP request).
+ * The encoded image loops this sequence. A fixed in-memory set of random
+ * matrices is served (see pool.ts); each HTTP request picks one of those.
  */
 export function buildTimeline(): Frame[] {
   const snaps = runSnapshots();
