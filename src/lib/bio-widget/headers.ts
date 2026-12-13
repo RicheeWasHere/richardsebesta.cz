@@ -7,9 +7,13 @@ export const IMAGE_CACHE_HEADERS: Record<string, string> = {
   'Cross-Origin-Resource-Policy': 'cross-origin',
 };
 
-export function widgetImageHeaders(contentType: 'image/webp' | 'image/gif'): HeadersInit {
+export function widgetImageHeaders(
+  contentType: 'image/webp' | 'image/gif',
+  byteLength: number,
+): HeadersInit {
   return {
     'Content-Type': contentType,
+    'Content-Length': String(byteLength),
     ...IMAGE_CACHE_HEADERS,
   };
 }

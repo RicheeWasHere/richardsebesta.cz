@@ -3,7 +3,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { encodeAnimatedGif, encodeAnimatedWebp } from './encode';
+import { encodeWidget } from './encode';
 import { renderFrames, renderStillPng } from './render';
 import { buildTimeline } from './timeline';
 
@@ -15,8 +15,9 @@ async function main() {
     const t0 = Date.now();
     const frames = buildTimeline();
     const rendered = renderFrames(frames);
-    const webp = await encodeAnimatedWebp(rendered.frames, rendered.width, rendered.height);
-    const gif = encodeAnimatedGif(rendered.frames, rendered.width, rendered.height);
+    const encoded = await encodeWidget(rendered.frames, rendered.width, rendered.height);
+    const webp = encoded.webp;
+    const gif = encoded.gif;
     const still = renderStillPng(frames[frames.length - 1]);
     const ms = Date.now() - t0;
 

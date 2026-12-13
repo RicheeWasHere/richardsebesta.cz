@@ -49,6 +49,21 @@ function indexFrame(rgba: Buffer, width: number, height: number, threshold = 128
   return index;
 }
 
+/** Collapse identical consecutive canvases into one frame with a summed delay. */
+export function coalesceIdenticalFrames(frames: RenderedFrame[]): RenderedFrame[] {
+  if (frames.length <= 1) return frames;
+  const out: RenderedFrame[] = [{ data: frames[0].data, delayMs: frames[0].delayMs }];
+  for (let i = 1; i < frames.length; i++) {
+    const prev = out[out.length - 1];
+    if (prev.data.equals(frames[i].data)) {
+      prev.delayMs += frames[i].delayMs;
+    } else {
+      out.push({ data: frames[i].data, delayMs: frames[i].delayMs });
+    }
+  }
+  return out;
+}
+
 export async function encodeAnimatedWebp(
   frames: RenderedFrame[],
   width: number,
@@ -64,9 +79,10 @@ export async function encodeAnimatedWebp(
     },
   })
     .webp({
-      // Lossless is faster than lossy here and keeps text/alpha crisp on any page background.
+      // Off the request path: slightly more effort for a smaller lossless file.
+      // Text/alpha stay pixel-identical to the canvas.
       lossless: true,
-      effort: 0,
+      effort: 4,
       loop: 0,
       delay: frames.map((f) => f.delayMs),
     })
@@ -105,9 +121,10 @@ export async function encodeWidget(
   width: number,
   height: number,
 ): Promise<EncodedWidget> {
+  const coalesced = coalesceIdenticalFrames(frames);
   const [webp, gif] = await Promise.all([
-    encodeAnimatedWebp(frames, width, height),
-    Promise.resolve(encodeAnimatedGif(frames, width, height)),
+    encodeAnimatedWebp(coalesced, width, height),
+    Promise.resolve(encodeAnimatedGif(coalesced, width, height)),
   ]);
-  return { webp, gif, frameCount: frames.length };
+  return { webp, gif, frameCount: coalesced.length };
 }
