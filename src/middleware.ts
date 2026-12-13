@@ -15,6 +15,18 @@ export function middleware(request: NextRequest) {
     response.headers.delete('X-Frame-Options');
     return response;
   }
+
+  // Animated image variants of the same widget (route handlers). Do not locale-redirect.
+  if (pathname === '/bio-widget.webp' || pathname === '/bio-widget.gif') {
+    const response = NextResponse.next();
+    response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    response.headers.set('CDN-Cache-Control', 'no-store');
+    response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    return response;
+  }
   
   // Skip public files and api routes
   if (
@@ -45,7 +57,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Matcher ignoring `/_next/` and `/api/`. bio-widget.html is handled above
-  // so it is not locale-redirected; keep it in the matcher to set embed headers.
+  // Matcher ignoring `/_next/` and `/api/`. bio-widget.{html,webp,gif} are handled
+  // above so they are not locale-redirected; keep them in the matcher to set embed headers.
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
